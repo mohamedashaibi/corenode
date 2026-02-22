@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --app-bg: #f0f4f8;
+    --app-bg-elevated: #ffffff;
+    --app-card: #ffffff;
+    --app-panel: #e8eef4;
+    --app-border: #c5d4e3;
+    --app-muted: #5c6b7a;
+    --app-accent: #0891b2;
+    --app-success: #0d9488;
+    --app-danger: #dc2626;
+    --app-text: #0c1929;
+  }
+  .dark {
+    --app-bg: #050608;
+    --app-bg-elevated: #0a0d12;
+    --app-card: rgba(10, 15, 24, 0.7);
+    --app-panel: rgba(0, 212, 255, 0.04);
+    --app-border: rgba(0, 212, 255, 0.12);
+    --app-muted: #64748b;
+    --app-accent: #00d4ff;
+    --app-success: #34d399;
+    --app-danger: #f472b6;
+    --app-text: #e2e8f0;
+  }
+  body {
+    min-height: 100vh;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+  }
+}
+
+@layer components {
+  .db-card {
+    @apply rounded-2xl transition-all duration-150 border border-app-border bg-app-card;
+  }
+  .db-input {
+    @apply rounded-lg px-4 py-2.5 text-sm border border-app-border bg-app-panel text-app-text w-full;
+  }
+  .db-input:focus {
+    @apply outline-none border-app-accent;
+    box-shadow: 0 0 0 2px rgba(8, 145, 178, 0.25);
+  }
+  .dark .db-input:focus {
+    box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.25);
+  }
+  .db-btn-ghost {
+    @apply rounded-lg px-4 py-2.5 text-sm font-medium text-app-muted hover:text-app-accent hover:bg-app-panel border border-transparent;
+  }
+}
