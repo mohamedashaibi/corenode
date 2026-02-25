@@ -299,11 +299,25 @@ function qbQuoteId(name) {
 }
 function qbQuoteColumn(ref) {
     if (!ref) return '';
-    if (ref.includes('.')) {
-        const [t, c] = ref.split('.');
-        return qbQuoteId(t) + '.' + qbQuoteId(c);
+    const s = String(ref).trim();
+    if (s.includes('.')) {
+        const [t, c] = s.split('.');
+        if (t && c) return qbQuoteId(t.trim()) + '.' + qbQuoteId(c.trim());
     }
-    return qbQuoteId(ref);
+    return qbQuoteId(s);
+}
+
+/** When there are joins, bare column names must be table-qualified to avoid "ambiguous column" errors. */
+function qbQuoteColumnQualified(ref, mainTable) {
+    if (!ref) return '';
+    const s = String(ref).trim();
+    const hasJoins = qbJoins.value.length > 0;
+    if (s.includes('.')) {
+        const [t, c] = s.split('.');
+        if (t && c) return qbQuoteId(t.trim()) + '.' + qbQuoteId(c.trim());
+    }
+    if (hasJoins && mainTable) return qbQuoteId(mainTable) + '.' + qbQuoteId(s);
+    return qbQuoteId(s);
 }
 
 function qbEscapeValue(val) {
@@ -334,7 +348,7 @@ function buildQueryFromBuilder() {
     const table = qbTable.value?.trim();
     if (!table) return null;
     const cols = qbColumns.value.length ? qbColumns.value : qbColumnList.value;
-    const colList = cols.map((c) => qbQuoteColumn(c)).join(', ');
+    const colList = cols.map((c) => qbQuoteColumnQualified(c, table)).join(', ');
     const limit = Math.min(parseInt(qbLimit.value, 10) || 100, 10000);
     const isSqlSrv = props.connection?.driver === 'sqlsrv';
     const selectPart = isSqlSrv && !isNaN(limit) && limit > 0
@@ -350,7 +364,7 @@ function buildQueryFromBuilder() {
     const conditions = qbConditions.value.filter((c) => c.column && c.operator);
     if (conditions.length) {
         const parts = conditions.map((c) => {
-            const col = qbQuoteColumn(c.column);
+            const col = qbQuoteColumnQualified(c.column, table);
             const op = c.operator.toUpperCase();
             const val = c.value?.trim();
             if (op === 'IS NULL') return col + ' IS NULL';
@@ -361,7 +375,7 @@ function buildQueryFromBuilder() {
         sql += ' WHERE ' + parts.join(' AND ');
     }
     if (qbOrderBy.value) {
-        sql += ' ORDER BY ' + qbQuoteColumn(qbOrderBy.value) + ' ' + (qbOrderDir.value === 'DESC' ? 'DESC' : 'ASC');
+        sql += ' ORDER BY ' + qbQuoteColumnQualified(qbOrderBy.value, table) + ' ' + (qbOrderDir.value === 'DESC' ? 'DESC' : 'ASC');
     }
     if (!isSqlSrv && !isNaN(limit) && limit > 0) sql += ' LIMIT ' + limit;
     return sql;
